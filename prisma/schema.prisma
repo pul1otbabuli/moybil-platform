@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       String @id @default(cuid())
+  username String @unique
+  password String
+  role     String
+}
+
+model Tournament {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  title      String
+  city       String
+  date       String
+  players    Int      @default(0)
+  status     String
+  discipline String
+  notes      String?
+  createdAt  DateTime @default(now())
+
+  bracketRounds BracketRound[]
+  streams       Stream[]
+}
+
+model BracketRound {
+  id           String @id @default(cuid())
+  title        String
+  order        Int
+  tournamentId String
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  matches    Match[]
+}
+
+model Match {
+  id             String @id @default(cuid())
+  player1        String
+  player2        String
+  score          String?
+  winner         String?
+  order          Int
+  bracketRoundId String
+
+  bracketRound BracketRound @relation(fields: [bracketRoundId], references: [id], onDelete: Cascade)
+}
+
+model Stream {
+  id           String @id @default(cuid())
+  title        String
+  url          String
+  platform     String
+  tournamentId String
+
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+}
+
+model Rating {
+  id     String @id @default(cuid())
+  name   String
+  club   String
+  points Int
+}
